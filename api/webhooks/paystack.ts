@@ -2,6 +2,9 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'crypto';
 import { db } from '../_utils/firebase';
 
+const PRO_PRICE_MINOR = 1500; // $15.00 in cents
+const PRO_CURRENCY = 'USD';
+
 export const config = {
   api: {
     bodyParser: false,
@@ -18,9 +21,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   req.on('data', (chunk) => chunks.push(chunk));
   req.on('end', async () => {
     const rawBody = Buffer.concat(chunks);
-    const hash = crypto.createHmac('sha512', secret).update(rawBody).digest('hex');
-    
-    if (hash !== req.headers['x-paystack-signature']) {
+    const hash = Buffer.from(crypto.createHmac('sha512', secret).update(rawBody).digest('hex'));
+    const sent = Buffer.from(String(req.headers['x-paystack-signature'] || ''));
+    if (hash.length !== sent.length || !crypto.timingSafeEqual(hash, sent)) {
       return res.status(401).send("Invalid signature");
     }
 
@@ -29,7 +32,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       
       if (event.event === 'charge.success') {
         const userId = event.data.metadata?.userId;
-        if (userId) {
+        // Only the full Pro price unlocks Pro (matches paystackConfig in src/App.tsx: $15.00).
+        const paidInFull = event.data.amount === PRO_PRICE_MINOR && event.data.currency === PRO_CURRENCY;
+        if (userId && !paidInFull) console.warn(`Payment ${event.data.reference} for ${userId} is not the Pro price; not upgrading`);
+        if (userId && paidInFull) {
           await db.collection('users').doc(userId).update({
             isPro: true
           });

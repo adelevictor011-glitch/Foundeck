@@ -374,7 +374,7 @@ export default function App() {
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
     email: user?.email || email || "founder@startup.com",
-    amount: 1500 * 100, // $15.00 in cents (assuming USD or equivalent local currency)
+    amount: 1500, // $15.00: Paystack counts in cents (keep in step with PRO_PRICE_MINOR in api/webhooks/paystack.ts)
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "",
     currency: 'USD',
     metadata: {
@@ -911,43 +911,21 @@ export default function App() {
     }
 
     if (!import.meta.env.VITE_PAYSTACK_PUBLIC_KEY) {
-      toast.info("Test mode: Mocking payment since no Paystack key is set.");
-      executeMockPayment();
+      toast.error("Payments aren't set up yet. Please try again later.");
       return;
     }
 
     initializePayment({
-      onSuccess: async () => {
-        await executeMockPayment();
+      onSuccess: () => {
+        // The Paystack webhook (api/webhooks/paystack.ts) sets isPro after checking the payment;
+        // the onSnapshot listener then unlocks Pro here automatically.
+        toast.success("Payment received. Unlocking Pro, this takes a few seconds.");
+        setShowPremiumDialog(false);
       },
       onClose: () => {
         toast.error("Payment window closed.");
       }
     });
-  };
-
-  const executeMockPayment = async () => {
-    try {
-      toast.info("Processing payment on server...");
-      
-      // Call our backend test endpoint instead of updating Firestore directly
-      // because the Firestore rules are now hardened!
-      const response = await fetch('/api/test-upgrade', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user!.uid })
-      });
-      
-      if (!response.ok) throw new Error("Backend upgrade failed");
-      
-      toast.success("Payment successful! Pro features unlocked.");
-      // We don't need to manually setHasUnlockedPremium(true) because the onSnapshot listener
-      // will automatically detect the database change and update the UI!
-      setShowPremiumDialog(false);
-    } catch (error) {
-      console.error("Error unlocking premium:", error);
-      toast.error("Failed to unlock premium.");
-    }
   };
 
   const handleExpertRequest = () => {
