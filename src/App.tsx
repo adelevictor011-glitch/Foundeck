@@ -374,7 +374,7 @@ export default function App() {
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
     email: user?.email || email || "founder@startup.com",
-    amount: 1500 * 100, // $15.00 in cents (assuming USD or equivalent local currency)
+    amount: 1500, // $15.00: Paystack counts in cents (keep in step with PRO_PRICE_MINOR in api/webhooks/paystack.ts)
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "",
     currency: 'USD',
     metadata: {

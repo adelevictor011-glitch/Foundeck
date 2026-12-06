@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'crypto';
 import { db } from '../_utils/firebase';
 
-const PRO_PRICE_MINOR = 1500 * 100;
+const PRO_PRICE_MINOR = 1500; // $15.00 in cents
 const PRO_CURRENCY = 'USD';
 
 export const config = {
@@ -32,7 +32,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       
       if (event.event === 'charge.success') {
         const userId = event.data.metadata?.userId;
-        // Only the full Pro price unlocks Pro (matches paystackConfig in src/App.tsx: 1500 * 100 USD).
+        // Only the full Pro price unlocks Pro (matches paystackConfig in src/App.tsx: $15.00).
         const paidInFull = event.data.amount === PRO_PRICE_MINOR && event.data.currency === PRO_CURRENCY;
         if (userId && !paidInFull) console.warn(`Payment ${event.data.reference} for ${userId} is not the Pro price; not upgrading`);
         if (userId && paidInFull) {
