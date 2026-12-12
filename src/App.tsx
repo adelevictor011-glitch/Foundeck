@@ -273,7 +273,7 @@ export default function App() {
       },
       {
         target: '.tour-step-6',
-        content: 'Need more power? Unlock Pro for unlimited options and advanced features.',
+        content: 'Need more power? Upgrade to Pro for unlimited options and advanced features.',
       }
     ]
   });
@@ -501,7 +501,7 @@ export default function App() {
     // 1. Enforce Free tier global limit (max 9)
     if (!effectiveIsPro && newSet.size > 9) {
       setShowPremiumDialog(true);
-      toast.error("Free tier is limited to 9 total selections. Unlock Pro for unlimited access.");
+      toast.error("Free tier is limited to 9 total selections. Upgrade to Pro for unlimited access.");
       return;
     }
 
@@ -919,7 +919,7 @@ export default function App() {
       onSuccess: () => {
         // The Paystack webhook (api/webhooks/paystack.ts) sets isPro after checking the payment;
         // the onSnapshot listener then unlocks Pro here automatically.
-        toast.success("Payment received. Unlocking Pro, this takes a few seconds.");
+        toast.success("Payment received. Activating Pro, this takes a few seconds.");
         setShowPremiumDialog(false);
       },
       onClose: () => {
@@ -1035,7 +1035,7 @@ export default function App() {
             ) : (
               <Button variant="outline" size="sm" onClick={() => setShowPremiumDialog(true)} className="flex border-amber-500/50 text-amber-600 hover:bg-amber-500/10 hover:text-amber-700 bg-amber-50 dark:bg-amber-500/10 shadow-sm tour-step-6">
                 <Lock className="w-3.5 h-3.5 sm:mr-2" />
-                <span className="hidden sm:inline">Unlock Pro ($15)</span>
+                <span className="hidden sm:inline">Upgrade to Pro ($15)</span>
                 <span className="inline sm:hidden">Pro</span>
               </Button>
             )}
@@ -1079,13 +1079,13 @@ export default function App() {
         </div>
       </header>
 
-      <main className="container mx-auto px-4 lg:px-8 py-10 md:py-16 max-w-7xl animate-in fade-in duration-500 slide-in-from-bottom-6">
+      <main className="container mx-auto px-4 lg:px-8 py-10 md:py-16 max-w-7xl animate-in fade-in duration-500 slide-in-from-bottom-6 motion-reduce:animate-none">
         <div className="text-center space-y-4 mb-12">
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-balance text-slate-900 dark:text-slate-50">
             Build Your Ultimate <span className="text-indigo-600 dark:text-indigo-400">Business Prompt</span>
           </h1>
           <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-balance leading-relaxed">
-            Select the exact aspects of your business you need help with. We generate a robust, hallucination-free prompt for AI that guarantees high-quality results.
+            Select the exact aspects of your business you need help with. We generate a detailed, hallucination-free prompt for AI that guarantees high-quality results.
           </p>
         </div>
 
@@ -1099,7 +1099,7 @@ export default function App() {
             {EXAMPLES.map((example, idx) => (
               <Card 
                 key={idx} 
-                className="cursor-pointer hover:border-indigo-500/50 hover:shadow-md transition-all group active:scale-[0.98] bg-card/50"
+                className="cursor-pointer hover:border-indigo-500/50 hover:shadow-md transition-[border-color,box-shadow,transform] motion-reduce:transition-none group active:scale-[0.98] bg-card/50"
                 onClick={() => {
                   setNiche(example.niche);
                   setAudience(example.audience);
@@ -1126,7 +1126,7 @@ export default function App() {
           
           {/* Left Column: Inputs & Checkboxes */}
           <div className="lg:col-span-7 space-y-8">
-            <Card className="border-border/50 shadow-md transition-all hover:shadow-lg bg-card/80 backdrop-blur-sm tour-step-1">
+            <Card className="border-border/50 shadow-md transition-shadow hover:shadow-lg bg-card/80 backdrop-blur-sm tour-step-1">
               <CardHeader className="bg-muted/10 border-b border-border/40">
                 <CardTitle className="flex items-center gap-2">
                   <Target className="w-5 h-5 text-primary" />
@@ -1158,7 +1158,7 @@ export default function App() {
               </CardContent>
             </Card>
 
-            <Card className="border-border/50 shadow-md transition-all hover:shadow-lg bg-card/80 backdrop-blur-sm tour-step-3">
+            <Card className="border-border/50 shadow-md transition-shadow hover:shadow-lg bg-card/80 backdrop-blur-sm tour-step-3">
               <CardHeader className="bg-muted/10 border-b border-border/40 py-4">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <Settings2 className="w-5 h-5 text-primary" />
@@ -1168,7 +1168,7 @@ export default function App() {
               </CardHeader>
               <CardContent className="p-4 space-y-4">
                 <div>
-                  <Label className="text-xs text-muted-foreground mb-2 block uppercase tracking-wider font-semibold">Prompt Tone (A/B Test)</Label>
+                  <Label className="text-xs text-muted-foreground mb-2 block font-semibold">Prompt tone (A/B test)</Label>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     {["Standard", "Creative", "Concise", "Detailed"].map((style) => (
                       <Button
@@ -1176,7 +1176,7 @@ export default function App() {
                         variant={promptStyle === style ? "default" : "outline"}
                         size="sm"
                         onClick={() => setPromptStyle(style)}
-                        className="w-full font-medium transition-all"
+                        className="w-full font-medium transition-colors"
                       >
                         {style}
                       </Button>
@@ -1184,13 +1184,13 @@ export default function App() {
                   </div>
                 </div>
                 <div>
-                  <Label className="text-xs text-muted-foreground mb-2 block uppercase tracking-wider font-semibold">Generation Mode</Label>
+                  <Label className="text-xs text-muted-foreground mb-2 block font-semibold">Generation mode</Label>
                   <div className="flex gap-3">
                     <Button
                       variant={generationMode === "Final" ? "default" : "outline"}
                       size="sm"
                       onClick={() => setGenerationMode("Final")}
-                      className="font-medium transition-all flex-1"
+                      className="font-medium transition-colors flex-1"
                     >
                       Final (Ready to send)
                     </Button>
@@ -1198,7 +1198,7 @@ export default function App() {
                       variant={generationMode === "Draft" ? "default" : "outline"}
                       size="sm"
                       onClick={() => setGenerationMode("Draft")}
-                      className="font-medium transition-all flex-1"
+                      className="font-medium transition-colors flex-1"
                     >
                       Draft (Structured template to refine)
                     </Button>
@@ -1271,8 +1271,9 @@ export default function App() {
                                   }}
                                 >
                                   {isLocked ? (
-                                    <span className="flex items-center gap-1.5 blur-[4px] hover:blur-none transition-all duration-300">
-                                      🔒 Premium Option Hidden
+                                    <span className="flex items-center gap-1.5 blur-[4px] hover:blur-none transition-[filter] duration-300">
+                                      <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+                                      Premium Option Hidden
                                     </span>
                                   ) : (
                                     opt.label
@@ -1360,15 +1361,15 @@ export default function App() {
                       Your Master Prompt
                     </CardTitle>
                     <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full sm:w-auto">
-                      <Button onClick={handleSavePrompt} size="sm" variant="secondary" className="font-semibold shadow-sm flex-1 sm:flex-none transition-all" disabled={isSavingPrompt}>
+                      <Button onClick={handleSavePrompt} size="sm" variant="secondary" className="font-semibold shadow-sm flex-1 sm:flex-none transition-colors" disabled={isSavingPrompt}>
                         {isSavingPrompt ? <Loader2 className="w-4 h-4 mr-1 sm:mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-1 sm:mr-2" />}
                         {isSavingPrompt ? 'Saving...' : 'Save'}
                       </Button>
-                      <Button onClick={handleCopyRequest} size="sm" className="font-semibold shadow-sm flex-1 sm:flex-none transition-all">
+                      <Button onClick={handleCopyRequest} size="sm" className="font-semibold shadow-sm flex-1 sm:flex-none transition-colors">
                         <Copy className="w-4 h-4 mr-1 sm:mr-2" />
                         Copy
                       </Button>
-                      <Button onClick={handleShare} size="sm" variant="outline" className="font-semibold shadow-sm flex-1 sm:flex-none transition-all group">
+                      <Button onClick={handleShare} size="sm" variant="outline" className="font-semibold shadow-sm flex-1 sm:flex-none transition-colors group">
                         <Share2 className="w-4 h-4 mr-1 sm:mr-2 group-hover:text-indigo-500" />
                         Share
                       </Button>
@@ -1387,7 +1388,7 @@ export default function App() {
                           <p className="text-sm sm:text-base font-medium">Synthesizing prompt modules...</p>
                         </div>
                       ) : (
-                        <pre className="whitespace-pre-wrap font-mono text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed selection:bg-indigo-200 dark:selection:bg-indigo-900 animate-in fade-in duration-300">
+                        <pre className="whitespace-pre-wrap font-mono text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed selection:bg-indigo-200 dark:selection:bg-indigo-900 animate-in fade-in duration-300 motion-reduce:animate-none">
                           {displayPrompt}
                         </pre>
                       )}
@@ -1397,10 +1398,10 @@ export default function App() {
               </Card>
 
               {displayPrompt && !isGenerating && (
-                <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-500">
-                  <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
+                <div className="space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-500 motion-reduce:animate-none">
+                  <h3 className="text-sm font-semibold flex items-center gap-2 text-muted-foreground">
                     <Sparkles className="w-4 h-4 text-amber-500" />
-                    Related Strategies to Explore
+                    Related strategies to explore
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <Card
@@ -1443,9 +1444,9 @@ export default function App() {
               {/* Affiliate / Partner Section */}
               <Card className="border-border/40 shadow-sm bg-card/80 backdrop-blur-sm">
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                  <CardTitle className="text-sm text-muted-foreground flex items-center gap-2">
                     <Briefcase className="w-4 h-4" />
-                    Recommended Tools
+                    Recommended tools
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3">
@@ -1491,7 +1492,7 @@ export default function App() {
                     toast.error("Failed to update avatar.");
                   }
                 }}
-                className={`rounded-full overflow-hidden border-2 w-16 h-16 transition-all hover:scale-105 hover:border-primary focus:outline-none ${user?.photoURL === url ? 'border-primary ring-2 ring-primary ring-offset-2 ring-offset-background' : 'border-transparent'}`}
+                className={`rounded-full overflow-hidden border-2 w-16 h-16 transition-[transform,border-color] motion-reduce:transition-none hover:scale-105 hover:border-primary focus:outline-none ${user?.photoURL === url ? 'border-primary ring-2 ring-primary ring-offset-2 ring-offset-background' : 'border-transparent'}`}
               >
                 <img src={url} alt={`Avatar ${i + 1}`} className="w-full h-full object-cover bg-indigo-50" referrerPolicy="no-referrer" />
               </button>
@@ -1783,7 +1784,7 @@ export default function App() {
               />
             </div>
             <Button type="submit" className="w-full">
-              Unlock & Copy Prompt
+              Copy Prompt
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
             <Button type="button" variant="outline" className="w-full" onClick={handleLogin}>
@@ -1803,10 +1804,10 @@ export default function App() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2 text-amber-600">
               <Lock className="w-5 h-5" />
-              Unlock Pro Features
+              Upgrade to Pro
             </DialogTitle>
             <DialogDescription>
-              Get access to all advanced prompt options across Financials, Legal, Data Analytics, and more to build a truly robust business plan.
+              Get access to all advanced prompt options across Financials, Legal, Data Analytics, and more to build a complete business plan.
             </DialogDescription>
           </DialogHeader>
           <div className="py-6 space-y-4">
@@ -1835,8 +1836,8 @@ export default function App() {
                   Got it (Pro Active)
                 </Button>
               ) : (
-                <Button onClick={handleUnlockPremium} className="w-full bg-[#092E20] hover:bg-[#092E20]/90 text-white h-12 text-base">
-                  Unlock Pro for $15.00 (Paystack)
+                <Button onClick={handleUnlockPremium} className="w-full bg-paystack hover:bg-paystack/90 text-white h-12 text-base">
+                  Pay $15.00 with Paystack
                 </Button>
               )}
             </div>
@@ -1936,7 +1937,7 @@ export default function App() {
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-border/60" />
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
+              <div className="relative flex justify-center text-xs">
                 <span className="bg-background px-2 text-muted-foreground">Or send direct feedback</span>
               </div>
             </div>
