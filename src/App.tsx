@@ -203,29 +203,29 @@ const BASE_CATEGORIES = [
 ];
 
 const AFFILIATES = [
-  { name: "Paystack", desc: "Payments for Africa", link: "#paystack-affiliate" },
-  { name: "Shopify", desc: "Best for E-commerce", link: "#shopify-affiliate" },
-  { name: "Notion", desc: "Workspace & Planning", link: "#notion-affiliate" },
-  { name: "Hostinger", desc: "Affordable Web Hosting", link: "#hostinger-affiliate" }
+  { name: "Paystack", desc: "Payments for Africa", link: "https://paystack.com" },
+  { name: "Shopify", desc: "Best for E-commerce", link: "https://www.shopify.com" },
+  { name: "Notion", desc: "Workspace & Planning", link: "https://www.notion.so" },
+  { name: "Hostinger", desc: "Affordable Web Hosting", link: "https://www.hostinger.com" }
 ];
 
 const EXAMPLES = [
   {
-    title: "E-commerce Startup",
-    niche: "Direct-to-consumer organic supplements",
-    audience: "Health-conscious millennials",
+    title: "Online Fashion Store",
+    niche: "Ready-to-wear Ankara pieces sold on Instagram",
+    audience: "Women 22-35 in Lagos and Abuja who shop on Instagram",
     selections: ["p1", "m1", "m3"]
   },
   {
-    title: "SaaS for Developers",
-    niche: "AI-powered code review tool",
-    audience: "Engineering managers and CTOs",
+    title: "Fintech App",
+    niche: "Savings and bookkeeping app for market traders",
+    audience: "Market traders in Lagos and Onitsha",
     selections: ["t3", "s2", "o2"]
   },
   {
     title: "Local Service Business",
-    niche: "Premium mobile car detailing",
-    audience: "High-income suburban homeowners",
+    niche: "Mobile car wash and detailing",
+    audience: "Busy professionals in Lekki and Victoria Island",
     selections: ["m2", "f1", "o1"]
   }
 ];
@@ -1036,7 +1036,7 @@ export default function App() {
               <Button variant="outline" size="sm" onClick={() => setShowPremiumDialog(true)} className="flex border-amber-500/50 text-amber-600 hover:bg-amber-500/10 hover:text-amber-700 bg-amber-50 dark:bg-amber-500/10 shadow-sm tour-step-6">
                 <Lock className="w-3.5 h-3.5 sm:mr-2" />
                 <span className="hidden sm:inline">Unlock Pro ($15)</span>
-                <span className="inline sm:hidden">Pro</span>
+                <span className="inline sm:hidden">Pro $15</span>
               </Button>
             )}
             <Button size="sm" onClick={() => setShowExpertDialog(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20">
@@ -1085,7 +1085,7 @@ export default function App() {
             Build Your Ultimate <span className="text-indigo-600 dark:text-indigo-400">Business Prompt</span>
           </h1>
           <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-balance leading-relaxed">
-            Select the exact aspects of your business you need help with. We generate a robust, hallucination-free prompt for AI that guarantees high-quality results.
+            Select the exact aspects of your business you need help with. Foundeck turns them into one detailed prompt you paste into ChatGPT, Claude or Gemini, so the answer is about your business, not a generic one.
           </p>
         </div>
 
@@ -1271,8 +1271,10 @@ export default function App() {
                                   }}
                                 >
                                   {isLocked ? (
-                                    <span className="flex items-center gap-1.5 blur-[4px] hover:blur-none transition-all duration-300">
-                                      🔒 Premium Option Hidden
+                                    <span className="flex items-center gap-1.5">
+                                      <Lock className="w-3.5 h-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                                      {opt.label}
+                                      <span className="text-[10px] font-semibold uppercase text-amber-600">Pro</span>
                                     </span>
                                   ) : (
                                     opt.label
@@ -1450,7 +1452,7 @@ export default function App() {
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3">
                   {AFFILIATES.map((aff, idx) => (
-                    <a key={idx} href={aff.link} className="flex flex-col p-3 rounded-lg border border-border/50 bg-background hover:border-primary/50 transition-colors group">
+                    <a key={idx} href={aff.link} target="_blank" rel="noopener noreferrer" className="flex flex-col p-3 rounded-lg border border-border/50 bg-background hover:border-primary/50 transition-colors group">
                       <span className="font-semibold text-sm group-hover:text-primary flex items-center justify-between">
                         {aff.name}
                         <ExternalLink className="w-3 h-3 opacity-50" />
