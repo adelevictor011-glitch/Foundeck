@@ -19,224 +19,54 @@ import { auth, db, googleProvider } from "./firebase";
 import { signInWithPopup, signOut, onAuthStateChanged, updateProfile, User } from "firebase/auth";
 import { doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp, collection, addDoc, query, orderBy, onSnapshot, getDocs, limit, startAfter, QueryDocumentSnapshot } from "firebase/firestore";
 import { usePaystackPayment } from "react-paystack";
+import { PROMPT_CATEGORIES, isLockedOption, isAdminEmail } from "@/lib/prompt";
 
 import { History, Save, Share2, Loader2, Trash2, Lightbulb, PlayCircle, Download, Settings2, Search } from "lucide-react";
 
-// Base categories before randomization
-const BASE_CATEGORIES = [
-  {
-    id: "product",
-    title: "Product & Strategy",
-    icon: <Box className="w-5 h-5 text-blue-500" />,
-    isPremium: false,
-    options: [
-      { id: "p1", label: "Define the Minimum Viable Product (MVP) features" },
-      { id: "p2", label: "Create a 6-month product roadmap" },
-      { id: "p3", label: "Suggest a pricing model and tiers" },
-      { id: "p4", label: "Conduct a mock competitor analysis" },
-      { id: "p5", label: "Draft user stories for the development team" },
-      { id: "p6", label: "Create a wireframe structure for the core app/site" },
-      { id: "p7", label: "Identify key technical risks and mitigations" },
-      { id: "p8", label: "Outline a pivot strategy if the MVP fails" }
-    ]
-  },
-  {
-    id: "branding",
-    title: "Branding & Identity",
-    icon: <Palette className="w-5 h-5 text-purple-500" />,
-    isPremium: false,
-    options: [
-      { id: "b1", label: "Develop a brand voice and personality" },
-      { id: "b2", label: "Suggest brand name ideas and domain names" },
-      { id: "b3", label: "Create a mission and vision statement" },
-      { id: "b4", label: "Recommend a color palette and typography" },
-      { id: "b5", label: "Design a logo brief for a designer" },
-      { id: "b6", label: "Create a brand guidelines outline" },
-      { id: "b7", label: "Draft a founder's story for the 'About Us' page" },
-      { id: "b8", label: "Suggest 3 core brand values" }
-    ]
-  },
-  {
-    id: "marketing",
-    title: "Marketing & Growth",
-    icon: <Megaphone className="w-5 h-5 text-pink-500" />,
-    isPremium: false,
-    options: [
-      { id: "m1", label: "Create a 30-day go-to-market strategy" },
-      { id: "m2", label: "Suggest 5 high-converting SEO content ideas" },
-      { id: "m3", label: "Draft a social media launch calendar" },
-      { id: "m4", label: "Identify key marketing channels for acquisition" },
-      { id: "m5", label: "Draft 3 Facebook/Instagram Ad copies" },
-      { id: "m6", label: "Create an influencer outreach list and strategy" },
-      { id: "m7", label: "Design a viral waitlist loop" },
-      { id: "m8", label: "Outline a PR press release for launch" }
-    ]
-  },
-  {
-    id: "sales",
-    title: "Sales & Outreach",
-    icon: <DollarSign className="w-5 h-5 text-emerald-500" />,
-    isPremium: false,
-    options: [
-      { id: "s1", label: "Write 3 cold email outreach templates" },
-      { id: "s2", label: "Draft a sales script for discovery calls" },
-      { id: "s3", label: "Create an objection handling cheat sheet" },
-      { id: "s4", label: "Define the ideal customer profile (ICP) and buyer personas" },
-      { id: "s5", label: "Design a B2B sales funnel" },
-      { id: "s6", label: "Draft a LinkedIn outreach sequence" },
-      { id: "s7", label: "Outline a sales commission structure" },
-      { id: "s8", label: "Create a follow-up email sequence for lost leads" }
-    ]
-  },
-  {
-    id: "operations",
-    title: "Operations & Tech",
-    icon: <Settings className="w-5 h-5 text-orange-500" />,
-    isPremium: false,
-    options: [
-      { id: "o1", label: "Recommend a scalable tech stack" },
-      { id: "o2", label: "Create a checklist for legal and compliance basics" },
-      { id: "o3", label: "Draft a 1-year hiring plan and key roles" },
-      { id: "o4", label: "Suggest operational tools for CRM and project management" },
-      { id: "o5", label: "Create a standard operating procedure (SOP) template" },
-      { id: "o6", label: "Draft a data privacy policy outline" },
-      { id: "o7", label: "Outline a disaster recovery plan" },
-      { id: "o8", label: "Suggest a remote work communication policy" }
-    ]
-  },
-  {
-    id: "finance",
-    title: "Financials & Fundraising",
-    icon: <LineChart className="w-5 h-5 text-green-600" />,
-    isPremium: true,
-    options: [
-      { id: "f1", label: "Outline a 10-slide investor pitch deck" },
-      { id: "f2", label: "Define key unit economics (CAC, LTV, Payback Period)" },
-      { id: "f3", label: "Draft a 12-month financial projection structure" },
-      { id: "f4", label: "Create an investor outreach email template" },
-      { id: "f5", label: "Draft a break-even analysis framework" },
-      { id: "f6", label: "Create a pricing psychology strategy" },
-      { id: "f7", label: "Outline an equity distribution plan for early employees" },
-      { id: "f8", label: "Suggest alternative funding sources (Grants, Debt)" }
-    ]
-  },
-  {
-    id: "success",
-    title: "Customer Success & Retention",
-    icon: <HeartHandshake className="w-5 h-5 text-rose-500" />,
-    isPremium: true,
-    options: [
-      { id: "cs1", label: "Design a 14-day user onboarding email sequence" },
-      { id: "cs2", label: "Create a churn reduction and win-back strategy" },
-      { id: "cs3", label: "Draft a customer feedback and NPS survey" },
-      { id: "cs4", label: "Outline a VIP customer loyalty program" },
-      { id: "cs5", label: "Draft a knowledge base structure" },
-      { id: "cs6", label: "Create customer support macro templates" },
-      { id: "cs7", label: "Design a community building strategy" },
-      { id: "cs8", label: "Outline a user generated content (UGC) campaign" }
-    ]
-  },
-  {
-    id: "data",
-    title: "Data & Analytics",
-    icon: <BarChart3 className="w-5 h-5 text-indigo-500" />,
-    isPremium: true,
-    options: [
-      { id: "d1", label: "Define the North Star metric and 5 key KPIs" },
-      { id: "d2", label: "Design an A/B testing framework for the landing page" },
-      { id: "d3", label: "Outline a user behavior tracking plan" },
-      { id: "d4", label: "Suggest a data dashboard layout for the founding team" },
-      { id: "d5", label: "Design a cohort analysis framework" },
-      { id: "d6", label: "Draft a weekly reporting template for stakeholders" },
-      { id: "d7", label: "Suggest tools for product analytics (e.g., Mixpanel)" },
-      { id: "d8", label: "Outline a data governance and security policy" }
-    ]
-  },
-  {
-    id: "partnerships",
-    title: "Partnerships & BizDev",
-    icon: <Handshake className="w-5 h-5 text-amber-600" />,
-    isPremium: true,
-    options: [
-      { id: "bd1", label: "Identify 5 strategic partnership opportunities" },
-      { id: "bd2", label: "Draft an affiliate/referral program structure" },
-      { id: "bd3", label: "Write a joint venture (JV) outreach email" },
-      { id: "bd4", label: "Create a B2B channel sales strategy" },
-      { id: "bd5", label: "Draft a co-marketing agreement outline" },
-      { id: "bd6", label: "Create a partnership tier structure" },
-      { id: "bd7", label: "Outline a white-labeling strategy" },
-      { id: "bd8", label: "Suggest API integration partners" }
-    ]
-  },
-  {
-    id: "legal",
-    title: "Legal & Risk Management",
-    icon: <Scale className="w-5 h-5 text-slate-600" />,
-    isPremium: true,
-    options: [
-      { id: "l1", label: "Outline Terms of Service and Privacy Policy requirements" },
-      { id: "l2", label: "Identify key regulatory compliance risks (GDPR, CCPA)" },
-      { id: "l3", label: "Draft an IP protection strategy (Trademarks, Patents)" },
-      { id: "l4", label: "Create a vendor agreement checklist" },
-      { id: "l5", label: "Outline an employee NDA and non-compete structure" },
-      { id: "l6", label: "Suggest business insurance requirements" },
-      { id: "l7", label: "Draft a co-founder agreement outline" },
-      { id: "l8", label: "Identify cross-border tax implications" }
-    ]
-  },
-  {
-    id: "team",
-    title: "Team & Culture",
-    icon: <Users className="w-5 h-5 text-cyan-600" />,
-    isPremium: true,
-    options: [
-      { id: "t1", label: "Define core company values and culture manifesto" },
-      { id: "t2", label: "Draft a 30-60-90 day onboarding plan for new hires" },
-      { id: "t3", label: "Create an employee performance review framework" },
-      { id: "t4", label: "Suggest team building and morale initiatives" },
-      { id: "t5", label: "Outline a compensation and benefits philosophy" },
-      { id: "t6", label: "Draft a diversity, equity, and inclusion (DEI) policy" },
-      { id: "t7", label: "Create an interview process and scoring rubric" },
-      { id: "t8", label: "Suggest tools for asynchronous team collaboration" }
-    ]
-  }
-];
+const CATEGORY_ICONS: Record<string, React.ReactNode> = {
+  product: <Box className="w-5 h-5 text-blue-500" />,
+  branding: <Palette className="w-5 h-5 text-purple-500" />,
+  marketing: <Megaphone className="w-5 h-5 text-pink-500" />,
+  sales: <DollarSign className="w-5 h-5 text-emerald-500" />,
+  operations: <Settings className="w-5 h-5 text-orange-500" />,
+  finance: <LineChart className="w-5 h-5 text-green-600" />,
+  success: <HeartHandshake className="w-5 h-5 text-rose-500" />,
+  data: <BarChart3 className="w-5 h-5 text-indigo-500" />,
+  partnerships: <Handshake className="w-5 h-5 text-amber-600" />,
+  legal: <Scale className="w-5 h-5 text-slate-600" />,
+  team: <Users className="w-5 h-5 text-cyan-600" />,
+};
+
+// Option text and Pro locks live in lib/prompt.ts, shared with the server.
+const BASE_CATEGORIES = PROMPT_CATEGORIES.map(cat => ({ ...cat, icon: CATEGORY_ICONS[cat.id] }));
 
 const AFFILIATES = [
-  { name: "Paystack", desc: "Payments for Africa", link: "#paystack-affiliate" },
-  { name: "Shopify", desc: "Best for E-commerce", link: "#shopify-affiliate" },
-  { name: "Notion", desc: "Workspace & Planning", link: "#notion-affiliate" },
-  { name: "Hostinger", desc: "Affordable Web Hosting", link: "#hostinger-affiliate" }
+  { name: "Paystack", desc: "Payments for Africa", link: "https://paystack.com" },
+  { name: "Shopify", desc: "Best for E-commerce", link: "https://www.shopify.com" },
+  { name: "Notion", desc: "Workspace & Planning", link: "https://www.notion.so" },
+  { name: "Hostinger", desc: "Affordable Web Hosting", link: "https://www.hostinger.com" }
 ];
 
 const EXAMPLES = [
   {
-    title: "E-commerce Startup",
-    niche: "Direct-to-consumer organic supplements",
-    audience: "Health-conscious millennials",
+    title: "Online Fashion Store",
+    niche: "Ready-to-wear Ankara pieces sold on Instagram",
+    audience: "Women 22-35 in Lagos and Abuja who shop on Instagram",
     selections: ["p1", "m1", "m3"]
   },
   {
-    title: "SaaS for Developers",
-    niche: "AI-powered code review tool",
-    audience: "Engineering managers and CTOs",
+    title: "Fintech App",
+    niche: "Savings and bookkeeping app for market traders",
+    audience: "Market traders in Lagos and Onitsha",
     selections: ["t3", "s2", "o2"]
   },
   {
     title: "Local Service Business",
-    niche: "Premium mobile car detailing",
-    audience: "High-income suburban homeowners",
+    niche: "Mobile car wash and detailing",
+    audience: "Busy professionals in Lekki and Victoria Island",
     selections: ["m2", "f1", "o1"]
   }
 ];
-
-// Admin configuration
-export const ADMIN_EMAILS = ["marinamary202122@gmail.com"];
-
-export const isAdminEmail = (email?: string | null): boolean => {
-  if (!email) return false;
-  return ADMIN_EMAILS.includes(email.toLowerCase().trim());
-};
 
 export default function App() {
   const [niche, setNiche] = useState("");
@@ -374,9 +204,9 @@ export default function App() {
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
     email: user?.email || email || "founder@startup.com",
-    amount: 1500, // $15.00: Paystack counts in cents (keep in step with PRO_PRICE_MINOR in api/webhooks/paystack.ts)
+    amount: 1500000, // ₦15,000: Paystack counts in kobo (keep in step with PRO_PRICE_MINOR in api/webhooks/paystack.ts)
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || "",
-    currency: 'USD',
+    currency: 'NGN',
     metadata: {
       custom_fields: [
         {
@@ -534,10 +364,7 @@ export default function App() {
     const newSet = new Set<string>(selectedOptions);
     
     // Only select unlocked options
-    const unlockedOptions = categoryOptions.filter((_, index) => {
-      const isLocked = isPremiumCategory && !effectiveIsPro && index >= 3;
-      return !isLocked;
-    });
+    const unlockedOptions = categoryOptions.filter(opt => effectiveIsPro || !isLockedOption(opt.id));
 
     // Include custom options in the "Select All" logic
     const customOpts = customOptions[categoryId] || [];
@@ -574,82 +401,31 @@ export default function App() {
     applySelectionChange(newSet);
   };
 
-  const generatePrompt = useMemo(() => {
-    if (!niche || !audience) return "Please enter your business niche and target audience first.";
-    if (selectedOptions.size === 0) return "Please select at least one aspect of your business to generate a prompt.";
-
-    const styleMap: Record<string, string> = {
-      "Standard": "Maintain a professional, clear, and balanced tone.",
-      "Creative": "Use out-of-the-box thinking, be highly creative, innovative, and propose unique approaches. Challenge industry norms.",
-      "Concise": "Be extremely brief, direct to the point, and eliminate any fluff. Use bullet points heavily and synthesize strictly.",
-      "Detailed": "Provide incredibly comprehensive and thorough details, deep-dive analysis, step-by-step guidance, and exhaustive reasoning."
-    };
-
-    if (generationMode === "Draft") {
-      let draft = `### DRAFT PROMPT TEMPLATE\n> *Review and customize the bracketed [ ] sections below before copying to your AI tool.*\n\n`;
-      draft += `Act as an expert startup founder, business consultant, and strategist. I am building a new business in the **[Your specific sub-niche, e.g., ${niche}]** space, specifically targeting **[Your exact customer persona, e.g., ${audience}]**.\n\n`;
-      draft += `**Key Differentiators:**\n- [Insert what makes you unique 1]\n- [Insert what makes you unique 2]\n\n`;
-      draft += `**Current Challenges:**\n- [Insert your biggest hurdle here]\n\n`;
-      draft += `### STRATEGY & TONE\n`;
-      draft += `${styleMap[promptStyle] || styleMap["Standard"]} [Adjust tone instructions here if needed]\n\n`;
-      
-      draft += `### REQUIRED SECTIONS TO COVER\n\nPlease help me develop the following areas:\n\n`;
-      categories.forEach(category => {
-        const allCatOptions = [...category.options, ...(customOptions[category.id] || [])];
-        const selectedInCategory = allCatOptions.filter(opt => selectedOptions.has(opt.id));
-        if (selectedInCategory.length > 0) {
-          draft += `#### ${category.title}\n`;
-          selectedInCategory.forEach(opt => { draft += `- ${opt.label}: [Add specific context or requirements for this]\n`; });
-          draft += `\n`;
-        }
-      });
-      draft += `Please ask me 3 to 5 clarifying questions before generating the full plan.`;
-      return draft;
-    }
-
-    let prompt = `Act as an expert startup founder, business consultant, and strategist. I am building a new business in the **${niche}** space, specifically targeting **${audience}**.\n\n`;
-    
-    prompt += `### STRATEGY & TONE\n`;
-    prompt += `${styleMap[promptStyle] || styleMap["Standard"]}\n\n`;
-
-    prompt += `### CRITICAL INSTRUCTIONS & GUARDRAILS\n`;
-    prompt += `1. **Do not generate the entire plan at once.**\n`;
-    prompt += `2. **Initiate Clarifications:** Start by asking me 3 to 5 highly specific, clarifying questions about my business model, budget, and unique value proposition.\n`;
-    prompt += `3. **Wait for my response** before proceeding.\n`;
-    prompt += `4. **Iterative Process:** Once I answer, guide me through the required sections ONE BY ONE. Ask questions per section to ensure the output is perfectly tailored.\n`;
-    prompt += `5. **Limit Hallucinations:** Only recommend tools, strategies, and frameworks that are proven, factual, and currently relevant. Do not invent statistics or fake software.\n`;
-    prompt += `6. **Provide Guardrails:** For each section, explicitly list 2-3 common pitfalls or "what NOT to do".\n\n`;
-
-    prompt += `### REQUIRED SECTIONS TO COVER\n\n`;
-
-    categories.forEach(category => {
-      const allCatOptions = [...category.options, ...(customOptions[category.id] || [])];
-      const selectedInCategory = allCatOptions.filter(opt => selectedOptions.has(opt.id));
-      
-      if (selectedInCategory.length > 0) {
-        prompt += `#### ${category.title}\n`;
-        selectedInCategory.forEach(opt => {
-          prompt += `- ${opt.label}\n`;
-        });
-        prompt += `\n`;
-      }
-    });
-
-    prompt += `Format your response clearly using markdown headers, bullet points, and bold text for emphasis. Remember: Start ONLY with your clarifying questions.`;
-
-    return prompt;
-  }, [niche, audience, selectedOptions, categories, customOptions, promptStyle, generationMode]);
-
-  const generatedPrompt = generatePrompt;
-
+  // The server builds the prompt and enforces the free tier (api/generate-prompt.ts).
   useEffect(() => {
+    let cancelled = false;
     setIsGenerating(true);
-    const timer = setTimeout(() => {
-      setDisplayPrompt(generatedPrompt);
-      setIsGenerating(false);
-    }, 400); // simulate thinking
-    return () => clearTimeout(timer);
-  }, [generatedPrompt]);
+    const timer = setTimeout(async () => {
+      let text: string;
+      try {
+        const token = await auth.currentUser?.getIdToken();
+        const res = await fetch("/api/generate-prompt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+          body: JSON.stringify({ niche, audience, selectedIds: [...selectedOptions], customOptions, promptStyle, generationMode }),
+        });
+        const data = await res.json().catch(() => ({}));
+        text = res.ok && typeof data.prompt === "string" ? data.prompt : (data.error || "Couldn't build your prompt. Please try again.");
+      } catch {
+        text = "Couldn't reach Foundeck. Check your connection and try again.";
+      }
+      if (!cancelled) {
+        setDisplayPrompt(text);
+        setIsGenerating(false);
+      }
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [niche, audience, selectedOptions, customOptions, promptStyle, generationMode, user, effectiveIsPro]);
 
   const handleCopyRequest = () => {
     if (!niche || !audience || selectedOptions.size === 0) {
@@ -1035,8 +811,8 @@ export default function App() {
             ) : (
               <Button variant="outline" size="sm" onClick={() => setShowPremiumDialog(true)} className="flex border-amber-500/50 text-amber-600 hover:bg-amber-500/10 hover:text-amber-700 bg-amber-50 dark:bg-amber-500/10 shadow-sm tour-step-6">
                 <Lock className="w-3.5 h-3.5 sm:mr-2" />
-                <span className="hidden sm:inline">Unlock Pro ($15)</span>
-                <span className="inline sm:hidden">Pro</span>
+                <span className="hidden sm:inline">Unlock Pro (₦15,000)</span>
+                <span className="inline sm:hidden">Pro ₦15k</span>
               </Button>
             )}
             <Button size="sm" onClick={() => setShowExpertDialog(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-600/20">
@@ -1085,7 +861,7 @@ export default function App() {
             Build Your Ultimate <span className="text-indigo-600 dark:text-indigo-400">Business Prompt</span>
           </h1>
           <p className="text-lg md:text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto text-balance leading-relaxed">
-            Select the exact aspects of your business you need help with. We generate a robust, hallucination-free prompt for AI that guarantees high-quality results.
+            Select the exact aspects of your business you need help with. Foundeck turns them into one detailed prompt you paste into ChatGPT, Claude or Gemini, so the answer is about your business, not a generic one.
           </p>
         </div>
 
@@ -1219,7 +995,7 @@ export default function App() {
                   const allCatOptions = [...category.options, ...customOpts];
                   
                   // Check if all UNLOCKED options are selected
-                  const unlockedOptions = category.options.filter((_, idx) => !(category.isPremium && !effectiveIsPro && idx >= 3));
+                  const unlockedOptions = category.options.filter(opt => effectiveIsPro || !isLockedOption(opt.id));
                   const allAvailable = [...unlockedOptions, ...customOpts];
                   const allSelected = allAvailable.length > 0 && allAvailable.every(opt => selectedOptions.has(opt.id));
                   
@@ -1246,7 +1022,7 @@ export default function App() {
                         <div className="space-y-3">
                           {/* Default Options */}
                           {category.options.map((opt, index) => {
-                            const isLocked = category.isPremium && !effectiveIsPro && index >= 3;
+                            const isLocked = !effectiveIsPro && isLockedOption(opt.id);
                             const isSelected = selectedOptions.has(opt.id);
                             const hitFreeLimit = !effectiveIsPro && selectedOptions.size >= 9;
                             const isDisabled = isLocked || (hitFreeLimit && !isSelected);
@@ -1271,8 +1047,10 @@ export default function App() {
                                   }}
                                 >
                                   {isLocked ? (
-                                    <span className="flex items-center gap-1.5 blur-[4px] hover:blur-none transition-all duration-300">
-                                      🔒 Premium Option Hidden
+                                    <span className="flex items-center gap-1.5">
+                                      <Lock className="w-3.5 h-3.5 shrink-0 text-amber-600" aria-hidden="true" />
+                                      {opt.label}
+                                      <span className="text-[10px] font-semibold uppercase text-amber-600">Pro</span>
                                     </span>
                                   ) : (
                                     opt.label
@@ -1450,7 +1228,7 @@ export default function App() {
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3">
                   {AFFILIATES.map((aff, idx) => (
-                    <a key={idx} href={aff.link} className="flex flex-col p-3 rounded-lg border border-border/50 bg-background hover:border-primary/50 transition-colors group">
+                    <a key={idx} href={aff.link} target="_blank" rel="noopener noreferrer" className="flex flex-col p-3 rounded-lg border border-border/50 bg-background hover:border-primary/50 transition-colors group">
                       <span className="font-semibold text-sm group-hover:text-primary flex items-center justify-between">
                         {aff.name}
                         <ExternalLink className="w-3 h-3 opacity-50" />
@@ -1836,7 +1614,7 @@ export default function App() {
                 </Button>
               ) : (
                 <Button onClick={handleUnlockPremium} className="w-full bg-[#092E20] hover:bg-[#092E20]/90 text-white h-12 text-base">
-                  Unlock Pro for $15.00 (Paystack)
+                  Unlock Pro for ₦15,000 (Paystack)
                 </Button>
               )}
             </div>
