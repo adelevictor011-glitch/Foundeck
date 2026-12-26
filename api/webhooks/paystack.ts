@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'crypto';
-import { db } from '../_utils/firebase';
+import { db } from '../_utils/firebase.js';
 
 const PRO_PRICE_MINOR = 1500000; // ₦15,000 in kobo
 const PRO_CURRENCY = 'NGN';

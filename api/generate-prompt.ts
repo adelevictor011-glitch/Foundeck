@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import admin from 'firebase-admin';
-import { db } from './_utils/firebase';
-import { buildPrompt, checkAccess, isAdminEmail, type PromptOption, type PromptRequest } from '../lib/prompt';
+import { db } from './_utils/firebase.js';
+import { buildPrompt, checkAccess, isAdminEmail, type PromptOption, type PromptRequest } from '../lib/prompt.js';
 
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '');
 
