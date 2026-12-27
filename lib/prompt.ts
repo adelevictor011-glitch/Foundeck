@@ -7,9 +7,15 @@ export type PromptCategory = { id: string; title: string; isPremium: boolean; op
 export const FREE_SELECTION_LIMIT = 9;
 export const FREE_OPTIONS_PER_PREMIUM_CATEGORY = 3;
 
-export const ADMIN_EMAILS = ["marinamary202122@gmail.com"];
-export const isAdminEmail = (email?: string | null): boolean =>
-  !!email && ADMIN_EMAILS.includes(email.toLowerCase().trim());
+// SHA-256 of the admin's lowercase email, so the address itself never ships in the page.
+// To change it: printf 'new@email.com' | sha256sum
+const ADMIN_EMAIL_SHA256 = ["509d615a04b4b90aacd69371d0d4b2b9a1d5371e22fe48299a09b70b8a0625d9"];
+export async function isAdminEmail(email?: string | null): Promise<boolean> {
+  if (!email) return false;
+  const bytes = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(email.toLowerCase().trim()));
+  const hex = Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, "0")).join("");
+  return ADMIN_EMAIL_SHA256.includes(hex);
+}
 
 export const PROMPT_CATEGORIES: PromptCategory[] = [
   {

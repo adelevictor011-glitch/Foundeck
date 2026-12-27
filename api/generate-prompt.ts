@@ -35,7 +35,7 @@ async function isProUser(authHeader: string | undefined): Promise<boolean> {
   if (!token) return false;
   try {
     const decoded = await admin.auth().verifyIdToken(token);
-    if (isAdminEmail(decoded.email)) return true;
+    if (decoded.email_verified && (await isAdminEmail(decoded.email))) return true;
     const snap = await db.collection('users').doc(decoded.uid).get();
     return snap.data()?.isPro === true;
   } catch {

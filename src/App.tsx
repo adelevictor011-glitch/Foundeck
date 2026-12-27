@@ -152,7 +152,7 @@ export default function App() {
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
 
   // Admin and effective Pro status computation
-  const isUserAdmin = useMemo(() => isAdminEmail(user?.email), [user?.email]);
+  const [isUserAdmin, setIsUserAdmin] = useState(false);
   const effectiveIsPro = useMemo(() => hasUnlockedPremium || isUserAdmin, [hasUnlockedPremium, isUserAdmin]);
 
   // History state
@@ -228,8 +228,9 @@ export default function App() {
       if (currentUser) {
         setEmail(currentUser.email || "");
         setHasProvidedEmail(true);
-        const adminAccount = isAdminEmail(currentUser.email);
-        
+        const adminAccount = currentUser.emailVerified && (await isAdminEmail(currentUser.email));
+        setIsUserAdmin(adminAccount);
+
         // Immediately grant Pro access to admin
         if (adminAccount) {
           setHasUnlockedPremium(true);
@@ -269,6 +270,7 @@ export default function App() {
         }
       } else {
         setHasUnlockedPremium(false);
+        setIsUserAdmin(false);
       }
       setIsLoadingAuth(false);
     });
